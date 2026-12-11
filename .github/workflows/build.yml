@@ -17,7 +17,15 @@ jobs:
           wget -q https://services.gradle.org/distributions/gradle-4.10.3-bin.zip
           unzip -q gradle-4.10.3-bin.zip
           cd sotl-1.12.2
-          ../gradle-4.10.3/bin/gradle setupCiWorkspace build --no-daemon
+          for v in 2847 2768 2772 2855 2859 2860; do
+            echo "=== trying Forge $v ==="
+            sed -i "s/1\.12\.2-14\.23\.5\.[0-9]*/1.12.2-14.23.5.$v/" build.gradle
+            if ../gradle-4.10.3/bin/gradle setupCiWorkspace build --no-daemon; then
+              echo "BUILD OK with $v"
+              exit 0
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: StandOnTheLetter-jar
