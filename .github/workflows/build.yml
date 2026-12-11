@@ -10,22 +10,16 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 8
+          java-version: |
+            8
+            21
       - name: Build
         run: |
-          unzip -q sotl-v2.zip
-          wget -q https://services.gradle.org/distributions/gradle-4.10.3-bin.zip
-          unzip -q gradle-4.10.3-bin.zip
+          unzip -q sotl-v3.zip
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip
           cd sotl-1.12.2
-          for v in 2847 2768 2772 2855 2859 2860; do
-            echo "=== trying Forge $v ==="
-            sed -i "s/1\.12\.2-14\.23\.5\.[0-9]*/1.12.2-14.23.5.$v/" build.gradle
-            if ../gradle-4.10.3/bin/gradle setupCiWorkspace build --no-daemon; then
-              echo "BUILD OK with $v"
-              exit 0
-            fi
-          done
-          exit 1
+          ../gradle-8.7/bin/gradle build --no-daemon --stacktrace -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
       - uses: actions/upload-artifact@v4
         with:
           name: StandOnTheLetter-jar
